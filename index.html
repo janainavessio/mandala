@@ -481,7 +481,7 @@ textarea{resize:vertical;min-height:80px;line-height:1.6;}
     margin: 1.4cm 1.6cm 1.6cm 1.6cm;
   }
 }
-@media(max-width:600px){.form-grid{grid-template-columns:1fr;}.brand-logo{font-size:30px;}.local-row{flex-direction:column;}.btn-buscar{width:100%;}.mapa-trio{grid-template-columns:1fr;}.insights-grid{grid-template-columns:1fr;}.em-grid{grid-template-columns:1fr;}}
+@media(max-width:600px){.form-grid{grid-template-columns:1fr;}.brand-logo{font-size:30px;}.local-row{flex-direction:column;}.btn-buscar{width:100%;}.mapa-trio{grid-template-columns:1fr;}.insights-grid{grid-template-columns:1fr;}.em-grid{grid-template-columns:1fr;}.roda-wrap{padding:.35rem;border-radius:14px;}}
 </style>
 </head>
 <body>
@@ -1285,10 +1285,10 @@ function renderRoda(pos){
     [90,7,TERRA,'1,0',0.9,0.48],
     [120,8,VERDE_D,'1,0',0.9,0.48],
     [180,8,AZ,'1,0',1.0,0.5],
-    [150,3,NEUTRO,'1,2',0.5,0.28],
-    [30,2,NEUTRO,'1,2',0.5,0.22],
-    [45,2,TERRA,'1,2',0.5,0.22],
-    [135,2,TERRA,'1,2',0.5,0.22]
+    [150,3,NEUTRO,'1,2',0.6,0.36],
+    [30,2,NEUTRO,'1,2',0.6,0.32],
+    [45,2,TERRA,'1,2',0.6,0.32],
+    [135,2,TERRA,'1,2',0.6,0.32]
   ];
 
   function la(lon){return((lon-ASC+180)%360+360)%360;}
@@ -1298,7 +1298,7 @@ function renderRoda(pos){
 
   // Glifos desenhados à mão para pontos sem símbolo Unicode confiável
   function glifoNodoNorte(x,y){
-    const R=6.2,r=2.9;
+    const R=5,r=2.4;
     return `<g stroke="${AZ}" stroke-width="1.5" fill="none" stroke-linecap="round">`+
            `<path d="M${(x-R).toFixed(1)},${y.toFixed(1)} A${R},${R} 0 0,1 ${(x+R).toFixed(1)},${y.toFixed(1)}"/>`+
            `<circle cx="${(x-R-r).toFixed(1)}" cy="${y.toFixed(1)}" r="${r}"/>`+
@@ -1306,7 +1306,7 @@ function renderRoda(pos){
            `</g>`;
   }
   function glifoNodoSul(x,y){
-    const R=6.2,r=2.9;
+    const R=5,r=2.4;
     return `<g stroke="${AZ}" stroke-width="1.5" fill="none" stroke-linecap="round">`+
            `<path d="M${(x-R).toFixed(1)},${y.toFixed(1)} A${R},${R} 0 0,0 ${(x+R).toFixed(1)},${y.toFixed(1)}"/>`+
            `<circle cx="${(x-R-r).toFixed(1)}" cy="${y.toFixed(1)}" r="${r}"/>`+
@@ -1343,19 +1343,34 @@ function renderRoda(pos){
            `</g></g>`;
   }
   function glifoUrano(x,y){
-    const hw=6.2,arcR=4.2;
-    const yTop=y-9,yCross=y-2,circR=3,circCy=y+6.5;
+    const hw=5.6,yTop=y-9,yCross=y-2.5,circR=3,circCy=y+6.5;
     return `<g stroke="${AZ}" stroke-width="1.5" fill="none" stroke-linecap="round">`+
-           `<path d="M${(x-hw).toFixed(1)},${yTop.toFixed(1)} L${(x-hw).toFixed(1)},${yCross.toFixed(1)}"/>`+
-           `<path d="M${(x+hw).toFixed(1)},${yTop.toFixed(1)} L${(x+hw).toFixed(1)},${yCross.toFixed(1)}"/>`+
+           `<path d="M${(x-hw).toFixed(1)},${yTop.toFixed(1)} L${(x-hw).toFixed(1)},${(yCross+3.5).toFixed(1)}"/>`+
+           `<path d="M${(x+hw).toFixed(1)},${yTop.toFixed(1)} L${(x+hw).toFixed(1)},${(yCross+3.5).toFixed(1)}"/>`+
            `<path d="M${(x-hw).toFixed(1)},${yCross.toFixed(1)} L${(x+hw).toFixed(1)},${yCross.toFixed(1)}"/>`+
-           `<path d="M${x.toFixed(1)},${yTop.toFixed(1)} L${x.toFixed(1)},${(circCy-circR).toFixed(1)}"/>`+
-           `<path d="M${(x-hw).toFixed(1)},${yTop.toFixed(1)} A${arcR},${arcR} 0 0,0 ${(x-hw).toFixed(1)},${(yTop+2*arcR).toFixed(1)}"/>`+
-           `<path d="M${(x+hw).toFixed(1)},${yTop.toFixed(1)} A${arcR},${arcR} 0 0,1 ${(x+hw).toFixed(1)},${(yTop+2*arcR).toFixed(1)}"/>`+
+           `<path d="M${x.toFixed(1)},${(yTop-0.5).toFixed(1)} L${x.toFixed(1)},${(circCy-circR).toFixed(1)}"/>`+
            `<circle cx="${x.toFixed(1)}" cy="${circCy.toFixed(1)}" r="${circR}"/>`+
            `</g>`;
   }
+  function G(inner){return `<g stroke="${AZ}" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round">${inner}</g>`;}
+  function f(v){return v.toFixed(1);}
+  function glifoSol(x,y){return G(`<circle cx="${f(x)}" cy="${f(y)}" r="6.8"/><circle cx="${f(x)}" cy="${f(y)}" r="1.5" fill="${AZ}" stroke="none"/>`);}
+  function glifoLua(x,y){return `<path d="M${f(x+2.6)},${f(y-7.1)} A7.6,7.6 0 1,0 ${f(x+2.6)},${f(y+7.1)} A5.6,5.6 0 1,1 ${f(x+2.6)},${f(y-7.1)}Z" fill="${AZ}" stroke="none"/>`;}
+  function glifoMercurio(x,y){return G(`<path d="M${f(x-4)},${f(y-10)} A4,3.6 0 0,0 ${f(x+4)},${f(y-10)}"/><circle cx="${f(x)}" cy="${f(y-2.2)}" r="4"/><path d="M${f(x)},${f(y+1.8)} L${f(x)},${f(y+10)}"/><path d="M${f(x-3.4)},${f(y+6.4)} L${f(x+3.4)},${f(y+6.4)}"/>`);}
+  function glifoJupiter(x,y){return G(`<path d="M${f(x-6)},${f(y-5)} C${f(x-6)},${f(y-10)} ${f(x+1)},${f(y-10)} ${f(x)},${f(y-4)} L${f(x-6)},${f(y+3)} L${f(x+7)},${f(y+3)}"/><path d="M${f(x+3.5)},${f(y-9)} L${f(x+3.5)},${f(y+9)}"/>`);}
+  function glifoSaturno(x,y){return G(`<path d="M${f(x-3)},${f(y-10)} L${f(x-3)},${f(y+2)}"/><path d="M${f(x-6.5)},${f(y-6.5)} L${f(x+0.5)},${f(y-6.5)}"/><path d="M${f(x-3)},${f(y-1)} C${f(x)},${f(y-5)} ${f(x+6)},${f(y-4)} ${f(x+4)},${f(y+2)} C${f(x+3)},${f(y+5)} ${f(x+2.5)},${f(y+8)} ${f(x+6)},${f(y+9)}"/>`);}
+  function glifoNetuno(x,y){return G(`<path d="M${f(x-6.5)},${f(y-8)} C${f(x-6.5)},${f(y+1)} ${f(x+6.5)},${f(y+1)} ${f(x+6.5)},${f(y-8)}"/><path d="M${f(x)},${f(y-9.5)} L${f(x)},${f(y+10)}"/><path d="M${f(x-4)},${f(y+5.5)} L${f(x+4)},${f(y+5.5)}"/>`);}
+  function glifoPlutao(x,y){return G(`<circle cx="${f(x)}" cy="${f(y-6.5)}" r="3"/><path d="M${f(x-6.5)},${f(y-8)} A6.5,6.5 0 0,0 ${f(x+6.5)},${f(y-8)}"/><path d="M${f(x)},${f(y-1.5)} L${f(x)},${f(y+10)}"/><path d="M${f(x-4)},${f(y+5.5)} L${f(x+4)},${f(y+5.5)}"/>`);}
+  function glifoFortuna(x,y){return G(`<circle cx="${f(x)}" cy="${f(y)}" r="6.8"/><path d="M${f(x-6.8)},${f(y)} L${f(x+6.8)},${f(y)}"/><path d="M${f(x)},${f(y-6.8)} L${f(x)},${f(y+6.8)}"/>`);}
   function desenhaSimbolo(nome,x,y){
+    if(nome==='Sol')return glifoSol(x,y);
+    if(nome==='Lua')return glifoLua(x,y);
+    if(nome==='Mercúrio')return glifoMercurio(x,y);
+    if(nome==='Júpiter')return glifoJupiter(x,y);
+    if(nome==='Saturno')return glifoSaturno(x,y);
+    if(nome==='Netuno')return glifoNetuno(x,y);
+    if(nome==='Plutão')return glifoPlutao(x,y);
+    if(nome==='Roda da Fortuna')return glifoFortuna(x,y);
     if(nome==='Nodo Norte')return glifoNodoNorte(x,y);
     if(nome==='Nodo Sul')return glifoNodoSul(x,y);
     if(nome==='Quíron')return glifoQuiron(x,y);
@@ -1395,14 +1410,14 @@ function renderRoda(pos){
     svg+=`<text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="middle" dominant-baseline="central" fill="${AZ}" font-size="16" font-weight="400">${SS[i]}${VS}</text>`;
   }
 
+  const numCasas=[];
   for(let i=1;i<=12;i++){
     const cl=pos.casas[i];const cln=pos.casas[i%12+1];
     const meio=cl+(((cln-cl+360)%360)/2);
     const[x1,y1]=lxy(cl,R_HOUSE);const[x2,y2]=lxy(cl,R_ASPECT);
     const isAng=[1,4,7,10].includes(i);
     svg+=`<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${isAng?'#B8832A':'#B8AC98'}" stroke-width="${isAng?2:1}"/>`;
-    const[nx,ny]=lxy(meio,R_ASPECT+16);
-    svg+=`<text x="${nx.toFixed(1)}" y="${ny.toFixed(1)}" text-anchor="middle" dominant-baseline="central" fill="#8A7560" font-size="11" font-weight="500">${i}</text>`;
+    numCasas.push({i,cl,cln});
   }
 
   const PORDER=['Sol','Lua','Mercúrio','Vênus','Marte','Júpiter','Saturno','Urano','Netuno','Plutão','Nodo Norte','Nodo Sul','Quíron','Lilith','Roda da Fortuna'];
@@ -1429,7 +1444,7 @@ function renderRoda(pos){
   // e que dois pontos nunca caem exatamente no mesmo lugar.
   const sorted=ativos.map(n=>({n,lon:pos.planetas[n].lon})).sort((a,b)=>a.lon-b.lon);
 
-  const R_SYM=(R_HOUSE+R_ASPECT)/2+14;
+  const R_SYM=(R_HOUSE+R_ASPECT)/2+18;
   const DOURADO='#8A7560';
   function signoGlifo(lon){return SS[Math.floor(mod(lon,360)/30)];}
   function limitesCasa(lon){
@@ -1452,13 +1467,14 @@ function renderRoda(pos){
     grupos.get(chave).itens.push(p);
   });
 
-  const dispPorPlaneta={};
+  const dispPorPlaneta={},trilha={},escala={};
   grupos.forEach(({cS,cE,itens})=>{
     const largura=mod(cE-cS,360);
-    const margem=Math.min(4.5,largura*0.18);
+    const margem=itens.length>2?Math.min(3.5,largura*0.12):Math.min(4.5,largura*0.18);
     const utilizavel=Math.max(0.1,largura-2*margem);
     itens.sort((a,b)=>mod(a.lon-cS,360)-mod(b.lon-cS,360));
     const n=itens.length;
+    itens.forEach(it=>trilha[it.n]='A');
     if(n===1){
       let local=mod(itens[0].lon-cS,360);
       if(local<margem)local=margem;
@@ -1466,30 +1482,44 @@ function renderRoda(pos){
       dispPorPlaneta[itens[0].n]=mod(cS+local,360);
       return;
     }
-    const gapDesejado=7;
-    const gap=Math.min(gapDesejado,utilizavel/(n-1));
+    const gap=Math.min(8,utilizavel/(n-1));
     const locais=itens.map(it=>mod(it.lon-cS,360));
     const media=locais.reduce((a,b)=>a+b,0)/n;
     let inicio=media-(gap*(n-1))/2;
     if(inicio<margem)inicio=margem;
     if(inicio+gap*(n-1)>largura-margem)inicio=(largura-margem)-gap*(n-1);
-    itens.forEach((it,idx)=>{
-      dispPorPlaneta[it.n]=mod(cS+inicio+idx*gap,360);
-    });
+    const px=gap*Math.PI/180*R_SYM;           // espaço real entre símbolos
+    const k=Math.max(0.68,Math.min(1,px/21));
+    itens.forEach((it,idx)=>{dispPorPlaneta[it.n]=mod(cS+inicio+idx*gap,360);escala[it.n]=k;});
   });
 
   sorted.forEach(p=>{
     const dispLon=dispPorPlaneta[p.n];
     const[px,py]=lxy(dispLon,R_SYM);
-    const[pxSigno,pySigno]=lxy(dispLon,R_SYM-16);
-    const[pxGrau,pyGrau]=lxy(dispLon,R_SYM+16);
+    const[pxSigno,pySigno]=lxy(dispLon,R_SYM-19);
+    const[pxGrau,pyGrau]=lxy(dispLon,R_SYM+20);
     const retro=pos.planetas[p.n].retro;
-    svg+=desenhaSimbolo(p.n,px,py);
-    if(retro){svg+=`<text x="${(px+12).toFixed(1)}" y="${(py-12).toFixed(1)}" text-anchor="middle" font-size="8" fill="${AZ}">℞</text>`;}
-    svg+=`<text x="${pxSigno.toFixed(1)}" y="${pySigno.toFixed(1)}" text-anchor="middle" dominant-baseline="central" fill="${DOURADO}" font-size="8" font-weight="400">${signoGlifo(pos.planetas[p.n].lon)}${VS}</text>`;
-    svg+=`<text x="${pxGrau.toFixed(1)}" y="${pyGrau.toFixed(1)}" text-anchor="middle" dominant-baseline="central" fill="${AZ}" font-size="9" font-weight="400">${grauInteiro(pos.planetas[p.n].lon)}</text>`;
+    const k=escala[p.n]||1;
+    svg+=k<1?`<g transform="translate(${px.toFixed(1)},${py.toFixed(1)}) scale(${k.toFixed(2)}) translate(${(-px).toFixed(1)},${(-py).toFixed(1)})">${desenhaSimbolo(p.n,px,py)}</g>`:desenhaSimbolo(p.n,px,py);
+    svg+=`<text x="${pxSigno.toFixed(1)}" y="${pySigno.toFixed(1)}" text-anchor="middle" dominant-baseline="central" fill="${DOURADO}" font-size="10.5" font-weight="400">${signoGlifo(pos.planetas[p.n].lon)}${VS}</text>`;
+    svg+=`<text x="${pxGrau.toFixed(1)}" y="${pyGrau.toFixed(1)}" text-anchor="middle" dominant-baseline="central" fill="${AZ}" font-family="Jost, sans-serif" font-size="10.5" font-weight="500">${grauInteiro(pos.planetas[p.n].lon)}${retro?'<tspan font-size="9" dx="1">℞</tspan>':''}</text>`;
   });
 
+
+  // número de cada casa: no meio, ou deslocado se um planeta da trilha interna estiver perto
+  const internos=Object.keys(trilha).filter(n=>trilha[n]==='B').map(n=>dispPorPlaneta[n]);
+  numCasas.forEach(({i,cl,cln})=>{
+    const larg=mod(cln-cl,360);
+    const cands=[0.5,0.38,0.62,0.26,0.74,0.15,0.85].map(t=>mod(cl+larg*t,360));
+    let melhor=cands[0],folga=-1;
+    for(const c of cands){
+      const d=internos.length?Math.min(...internos.map(a=>angdiff(a,c))):99;
+      if(d>=9){melhor=c;folga=d;break;}
+      if(d>folga){folga=d;melhor=c;}
+    }
+    const[nx,ny]=lxy(melhor,R_ASPECT+11);
+    svg+=`<text x="${nx.toFixed(1)}" y="${ny.toFixed(1)}" text-anchor="middle" dominant-baseline="central" fill="#8A7560" font-size="11" font-weight="500">${i}</text>`;
+  });
 
   [[ASC,'ASC'],[ASC+180,'DSC'],[MC,'MC'],[MC+180,'IC']].forEach(([lon,l])=>{
     const[px,py]=lxy(lon,R_OUT+22);
