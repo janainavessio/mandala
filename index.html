@@ -252,10 +252,12 @@ textarea{resize:vertical;min-height:80px;line-height:1.6;}
 .corr-badge{display:inline-block;background:var(--terra-mc);color:var(--terra);font-size:10px;padding:1px 6px;border-radius:10px;margin-left:4px;}
 
 @media print {
+  #dadosMapaBox { page-break-before: always !important; break-before: page !important; }
+  #leituraPreviewBox { page-break-inside: avoid; }
   /* ══ OCULTAR INTERFACE ══════════════════════════════════════════ */
   .btn-row, .tabs, #formSec, #tabRoda, #tabCorrecao,
-  .toast, .modal-bg, #btnBuscar, .coord-ok, .coord-err,
-  #salvosSec, #fusoInfoBox, #leituraPreviewBox,
+  .toast, .modal-bg, #btnBuscar, #salvarOverlay, .coord-ok, .coord-err,
+  #salvosSec, #fusoInfoBox, #btnRevelarLeitura,
   button[onclick="abrirCorrecaoElementos()"],
   button[onclick="resetarElem()"] { display: none !important; }
 
@@ -545,7 +547,7 @@ textarea{resize:vertical;min-height:80px;line-height:1.6;}
   <div id="resultSec" class="resultado">
     <div class="btn-row">
       <button class="btn btn-o" onclick="novoMapa()">+ Nova mandala</button>
-      <button class="btn btn-g" onclick="window.print()">🖨️ Imprimir</button>
+      <button class="btn btn-g" onclick="salvarMandala()">💾 Salvar ou imprimir</button>
     </div>
 
     <!-- HERO -->
@@ -1232,8 +1234,8 @@ function montarLeituraGratis(pos){
   const signoNN=SIGN[Math.floor(mod(pos.planetas['Nodo Norte'].lon,360)/30)];
   const p1=`No núcleo mais profundo de quem você é, ${LEITURA_SOL[signoSol]}`;
   const p2=`Na forma como você chega ao mundo, antes mesmo de dizer qualquer coisa, ${LEITURA_ASC[signoAsc]}`;
-  const p3=`E existe em você um eixo que funciona como bússola da alma: ${LEITURA_NODOS[signoNN]}`;
-  const p4=`Isso é só o começo do que o seu mapa tem pra contar. A leitura completa cruza também a Lua, Vênus, Marte e todas as casas e aspectos entre eles, mostrando como cada uma dessas peças conversa entre si. <a href="index.html#contato" style="color:var(--roxo-d);">Fale com a Jana</a> para a sua leitura completa.`;
+  const p3=`E existe em você um eixo que funciona como bússola da alma, e ${LEITURA_NODOS[signoNN]}`;
+  const p4=`Isso é só o começo do que o seu mapa tem para contar. A leitura completa cruza também a Lua, Vênus, Marte e todas as casas e aspectos entre eles, mostrando como cada uma dessas peças conversa entre si.`;
   return [p1,p2,p3,p4];
 }
 function revelarLeitura(){
@@ -1542,4 +1544,72 @@ function novoMapa(){
 </script>
 
 
+
+<div id="salvarOverlay" style="display:none;position:fixed;inset:0;background:rgba(30,30,50,.82);z-index:9999;overflow:auto;padding:18px 14px;">
+  <div style="max-width:560px;margin:0 auto;background:#FBF8F2;border-radius:16px;padding:16px;text-align:center;font-family:'Jost',sans-serif;color:#33333D;">
+    <div style="font-size:15px;margin-bottom:10px;line-height:1.5;">Toque e segure em cada imagem para salvar no seu celular. A primeira é a sua mandala e a segunda traz os dados do mapa e um gostinho da sua leitura.</div>
+    <img id="salvarImg" alt="Sua mandala astral" style="width:100%;border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,.15);">
+    <img id="salvarImg2" alt="Dados do seu mapa" style="width:100%;border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,.15);margin-top:12px;">
+    <div id="salvarDica" style="display:none;font-size:13px;margin-top:10px;line-height:1.5;color:#3F5F94;">Abriu pelo Instagram? Para imprimir, toque nos três pontinhos lá em cima e escolha abrir no navegador.</div>
+    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px;">
+      <a id="salvarLink" download="minha_mandala_prana_astral.png" class="btn btn-g" style="text-decoration:none;">⬇️ Baixar mandala</a>
+      <a id="salvarLink2" download="dados_do_meu_mapa_prana_astral.png" class="btn btn-g" style="text-decoration:none;">⬇️ Baixar dados</a>
+      <button class="btn btn-o" onclick="fecharSalvar();try{revelarLeitura()}catch(e){};setTimeout(function(){try{window.print()}catch(e){}},300)">🖨️ Imprimir</button>
+      <button class="btn btn-o" onclick="fecharSalvar()">Fechar</button>
+    </div>
+  </div>
+</div>
+<script>
+function fecharSalvar(){document.getElementById('salvarOverlay').style.display='none';}
+async function salvarMandala(){
+  var svg=document.querySelector('#rodaWrap svg'); if(!svg)return;
+  var clone=svg.cloneNode(true);
+  var a=[svg].concat([].slice.call(svg.querySelectorAll('*'))), b=[clone].concat([].slice.call(clone.querySelectorAll('*')));
+  var props=['fill','stroke','stroke-width','stroke-dasharray','stroke-linecap','font-family','font-size','font-weight','font-style','opacity','fill-opacity','stroke-opacity','letter-spacing','text-anchor','dominant-baseline'];
+  a.forEach(function(el,i){var cs=getComputedStyle(el);props.forEach(function(p){var v=cs.getPropertyValue(p);if(v)b[i].style.setProperty(p,v);});});
+  var vb=svg.viewBox&&svg.viewBox.baseVal, w=(vb&&vb.width)||svg.clientWidth||600, h=(vb&&vb.height)||svg.clientHeight||600;
+  clone.setAttribute('xmlns','http://www.w3.org/2000/svg');clone.setAttribute('width',w);clone.setAttribute('height',h);
+  var img=new Image();
+  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(clone));
+  await new Promise(function(r,j){img.onload=r;img.onerror=j;});
+  var W=1500,H=1900,c=document.createElement('canvas');c.width=W;c.height=H;var x=c.getContext('2d');
+  x.fillStyle='#FBF8F2';x.fillRect(0,0,W,H);
+  x.textAlign='center';x.fillStyle='#3F5F94';
+  x.font='300 64px Jost, Arial, sans-serif';x.fillText(document.getElementById('nomeDest').textContent||'',W/2,140);
+  x.fillStyle='#6B6B78';x.font='400 34px Jost, Arial, sans-serif';x.fillText(document.getElementById('dadosDest').textContent||'',W/2,200);
+  var S=1320;x.drawImage(img,(W-S)/2,260,S,S*h/w);
+  x.strokeStyle='#A88A55';x.lineWidth=2;x.beginPath();x.moveTo(W/2-160,1720);x.lineTo(W/2+160,1720);x.stroke();
+  x.fillStyle='#A88A55';x.font='500 36px Jost, Arial, sans-serif';x.fillText('PRANA ASTRAL',W/2,1785);
+  x.fillStyle='#3F5F94';x.font='400 30px Jost, Arial, sans-serif';x.fillText('@prana_astral',W/2,1832);
+  var url=c.toDataURL('image/png');
+  document.getElementById('salvarImg').src=url;document.getElementById('salvarLink').href=url;
+
+  // segunda imagem, dados do mapa e leitura
+  function wrap(t,maxW){var ws=t.split(' '),ls=[],l='';ws.forEach(function(w){var tt=l?l+' '+w:w;if(x2.measureText(tt).width>maxW&&l){ls.push(l);l=w;}else l=tt;});if(l)ls.push(l);return ls;}
+  var c2=document.createElement('canvas');c2.width=W;var x2=c2.getContext('2d');
+  var linhas=(document.getElementById('dadosMapaCorpo').innerText||'').split('\n').map(function(t){return t.trim();}).filter(Boolean);
+  var paras=[];try{paras=montarLeituraGratis(window._atual.posicoes);}catch(e){}
+  x2.font='400 34px Jost, Arial, sans-serif';
+  var pl=[];paras.forEach(function(p){pl.push(wrap(p,W-240));});
+  var half=Math.ceil(linhas.length/2);
+  var H2=230+half*58+170+pl.reduce(function(a,b){return a+b.length*50+30;},0)+220;
+  c2.height=H2;x2=c2.getContext('2d');
+  x2.fillStyle='#FBF8F2';x2.fillRect(0,0,W,H2);x2.textAlign='center';
+  x2.fillStyle='#3F5F94';x2.font='300 56px Jost, Arial, sans-serif';x2.fillText(document.getElementById('nomeDest').textContent||'',W/2,110);
+  x2.fillStyle='#A88A55';x2.font='500 32px Jost, Arial, sans-serif';x2.fillText('DADOS DO MAPA',W/2,180);
+  x2.textAlign='left';x2.fillStyle='#33333D';x2.font='400 34px Jost, Arial, sans-serif';
+  linhas.forEach(function(t,i){var col=i<half?0:1,row=i<half?i:i-half;x2.fillText(t,120+col*660,250+row*58);});
+  var y=250+half*58+90;
+  x2.strokeStyle='#A88A55';x2.lineWidth=2;x2.beginPath();x2.moveTo(W/2-160,y-50);x2.lineTo(W/2+160,y-50);x2.stroke();
+  x2.textAlign='center';x2.fillStyle='#A88A55';x2.font='500 32px Jost, Arial, sans-serif';x2.fillText('UM GOSTINHO DA SUA LEITURA',W/2,y+10);y+=80;
+  x2.textAlign='left';x2.fillStyle='#33333D';x2.font='400 34px Jost, Arial, sans-serif';
+  pl.forEach(function(ls){ls.forEach(function(l){x2.fillText(l,120,y);y+=50;});y+=30;});
+  x2.textAlign='center';x2.fillStyle='#A88A55';x2.font='500 36px Jost, Arial, sans-serif';x2.fillText('PRANA ASTRAL',W/2,H2-110);
+  x2.fillStyle='#3F5F94';x2.font='400 30px Jost, Arial, sans-serif';x2.fillText('@prana_astral',W/2,H2-65);
+  var url2=c2.toDataURL('image/png');
+  document.getElementById('salvarImg2').src=url2;document.getElementById('salvarLink2').href=url2;
+  var ua=navigator.userAgent||'';document.getElementById('salvarDica').style.display=/Instagram|FBAN|FBAV/i.test(ua)?'block':'none';
+  document.getElementById('salvarOverlay').style.display='block';
+}
+</script>
 </body></html>
